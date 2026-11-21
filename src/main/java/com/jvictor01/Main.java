@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.util.Map;
+import java.util.concurrent.Executors;
 
 import static com.jvictor01.app_setup.LeagueApisSetup.*;
 
@@ -40,7 +41,7 @@ public class Main {
         server.createContext("/api/chat", new ChatController());
         server.createContext("/", new StaticFileHandler());
 
-        server.setExecutor(null);
+        server.setExecutor(Executors.newFixedThreadPool(20));
         server.start();
 
         final FrontendWebsocketConnection websocketServer = new FrontendWebsocketConnection();

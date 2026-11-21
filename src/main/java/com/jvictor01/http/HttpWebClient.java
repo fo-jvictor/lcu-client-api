@@ -10,6 +10,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Objects;
 
 import static com.jvictor01.app_setup.LeagueApisSetup.*;
@@ -21,6 +22,7 @@ public class HttpWebClient {
     public HttpWebClient() {
         this.httpClient = HttpClient.newBuilder()
                 .sslContext(SSLContextFactory.createTrustAllSSLContext())
+                .connectTimeout(Duration.ofSeconds(10))
                 .build();
         this.objectMapper = new ObjectMapper();
     }
@@ -39,6 +41,7 @@ public class HttpWebClient {
 
     private HttpResponse<String> buildAndExecuteRequestBy(String endpoint, AvailableApis api, HttpMethods method, Object requestBody) {
         HttpRequest.Builder httpRequestBuilder = HttpRequest.newBuilder()
+                .timeout(Duration.ofSeconds(10))
                 .header("Content-Type", "application/json")
                 .header("Accept", "application/json");
         if (api == null || Objects.equals(api.getValue(), AvailableApis.LCU.getValue())) {
