@@ -1,5 +1,6 @@
 package com.jvictor01.chat;
 
+import com.jvictor01.utils.Logger;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jvictor01.chat.dtos.*;
@@ -17,8 +18,8 @@ public class ChatService {
     private final HttpWebClient httpWebClient;
     private final ObjectMapper objectMapper;
 
-    public ChatService() {
-        this.httpWebClient = new HttpWebClient();
+    public ChatService(Logger logger) {
+        this.httpWebClient = new HttpWebClient(logger);
         this.objectMapper = new ObjectMapper();
     }
 

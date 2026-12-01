@@ -7,6 +7,7 @@ import com.jvictor01.chat.ChatController;
 import com.jvictor01.controllers.*;
 import com.jvictor01.http.HttpWebClient;
 import com.jvictor01.riot_client.RiotSignOnService;
+import com.jvictor01.utils.Logger;
 import com.jvictor01.websockets.frontend_connection.FrontendWebsocketConnection;
 import com.jvictor01.websockets.lcu.LcuWebsocketClient;
 import com.jvictor01.websockets.riot_client.RiotClientWebSocketClient;
@@ -25,6 +26,7 @@ import static com.jvictor01.app_setup.LeagueApisSetup.*;
 
 public class Main {
     public static void main(String[] args) throws IOException, AWTException {
+        Logger logger = new Logger();
 
         LeagueProcessUtils leagueProcessUtils = new LeagueProcessUtils();
         leagueProcessUtils.setUpLeagueClient();
@@ -34,17 +36,17 @@ public class Main {
 
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
 
-        server.createContext("/api/lobby", new LobbyController());
-        server.createContext("/api/matchmaking", new MatchmakingController());
-        server.createContext("/api/summoners", new SummonerController());
-        server.createContext("/api/gameflow", new GameFlowController());
-        server.createContext("/api/chat", new ChatController());
+        server.createContext("/api/lobby", new LobbyController(logger));
+        server.createContext("/api/matchmaking", new MatchmakingController(logger));
+        server.createContext("/api/summoners", new SummonerController(logger));
+        server.createContext("/api/gameflow", new GameFlowController(logger));
+        server.createContext("/api/chat", new ChatController(logger));
         server.createContext("/", new StaticFileHandler());
 
         server.setExecutor(Executors.newFixedThreadPool(20));
         server.start();
 
-        final FrontendWebsocketConnection websocketServer = new FrontendWebsocketConnection();
+        final FrontendWebsocketConnection websocketServer = new FrontendWebsocketConnection(logger);
         websocketServer.connect();
 
         try {
@@ -57,20 +59,21 @@ public class Main {
                     "Accept", "application/json");
 
 
-            var lifecycleManager = new LeagueConnectionsLifecycleManager(new HttpWebClient(), websocketServer);
+            var lifecycleManager = new LeagueConnectionsLifecycleManager(new HttpWebClient(logger), websocketServer, logger);
             lifecycleManager.start();
 
-            LcuWebsocketClient lcuWebsocketClient = new LcuWebsocketClient(lcuWebSocket, lcuWebSocketHeaders, websocketServer, lifecycleManager);
+            LcuWebsocketClient lcuWebsocketClient = new LcuWebsocketClient(lcuWebSocket, lcuWebSocketHeaders, websocketServer, lifecycleManager, logger);
             lifecycleManager.setLcuWebsocketClient(lcuWebsocketClient);
 
-            RiotClientWebSocketClient riotClientWebSocketClient = new RiotClientWebSocketClient(riotClientWebSocket, riotClientWebSocketHeaders);
+            RiotClientWebSocketClient riotClientWebSocketClient = new RiotClientWebSocketClient(riotClientWebSocket, riotClientWebSocketHeaders, logger);
             riotClientWebSocketClient.connect();
 
-            RmsService rmsService = new RmsService(new RiotSignOnService());
+            RmsService rmsService = new RmsService(new RiotSignOnService(logger), logger);
             rmsService.setupRmsWebsocket();
 
         } catch (Exception e) {
             e.printStackTrace();
+            logger.log("Startup error: " + e);
         }
 
         if (SystemTray.isSupported()) {

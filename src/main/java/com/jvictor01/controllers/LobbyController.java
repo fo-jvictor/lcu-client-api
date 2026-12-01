@@ -1,5 +1,7 @@
 package com.jvictor01.controllers;
 
+import com.jvictor01.utils.Logger;
+
 import com.jvictor01.http.Response;
 import com.jvictor01.http.ResponseUtils;
 import com.jvictor01.lobby.LobbyService;
@@ -18,8 +20,12 @@ import java.util.Map;
 
 public class LobbyController implements HttpHandler {
 
-    private final LobbyService lobbyService = new LobbyService();
+    private final LobbyService lobbyService;
     private final String basePath = "/api/lobby";
+
+    public LobbyController(Logger logger) {
+        this.lobbyService = new LobbyService(logger);
+    }
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {

@@ -1,5 +1,7 @@
 package com.jvictor01.http;
 
+import com.jvictor01.utils.Logger;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jvictor01.utils.trust_manager.SSLContextFactory;
@@ -18,8 +20,10 @@ import static com.jvictor01.app_setup.LeagueApisSetup.*;
 public class HttpWebClient {
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
+    private final Logger logger;
 
-    public HttpWebClient() {
+    public HttpWebClient(Logger logger) {
+        this.logger = logger;
         this.httpClient = HttpClient.newBuilder()
                 .sslContext(SSLContextFactory.createTrustAllSSLContext())
                 .connectTimeout(Duration.ofSeconds(10))
@@ -62,8 +66,11 @@ public class HttpWebClient {
         }
 
         try {
-            return this.httpClient.send(httpRequestBuilder.build(), HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = this.httpClient.send(httpRequestBuilder.build(), HttpResponse.BodyHandlers.ofString());
+            logger.log(response.toString());
+            return response;
         } catch (IOException | InterruptedException e) {
+            logger.log("request failed: " + method.getValue() + " " + endpoint + " - " + e);
             throw new RuntimeException(e);
         }
     }

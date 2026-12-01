@@ -1,5 +1,7 @@
 package com.jvictor01.app_setup;
 
+import com.jvictor01.utils.Logger;
+
 import com.jvictor01.http.HttpMethods;
 import com.jvictor01.http.HttpWebClient;
 import com.jvictor01.websockets.frontend_connection.AvailableWebsocketEvents;
@@ -26,10 +28,12 @@ public class LeagueConnectionsLifecycleManager implements WebSocketEventListener
     private final FrontendWebsocketConnection frontendWebsocketConnection;
     private final LeagueApisSetup leagueApisSetup = new LeagueApisSetup();
     private LcuWebsocketClient lcuWebsocketClient;
+    private final Logger logger;
 
-    public LeagueConnectionsLifecycleManager(HttpWebClient httpWebClient, FrontendWebsocketConnection frontendWebsocketConnection) {
+    public LeagueConnectionsLifecycleManager(HttpWebClient httpWebClient, FrontendWebsocketConnection frontendWebsocketConnection, Logger logger) {
         this.httpWebClient = httpWebClient;
         this.frontendWebsocketConnection = frontendWebsocketConnection;
+        this.logger = logger;
     }
 
     public synchronized void start() {
@@ -71,6 +75,7 @@ public class LeagueConnectionsLifecycleManager implements WebSocketEventListener
                 }
 
                 if (lcuState != previousState) {
+                    logger.log("LCU state: " + previousState + " -> " + lcuState);
                     if (lcuState == LcuState.DOWN) {
                         frontendWebsocketConnection.sendMessage(AvailableWebsocketEvents.LCU_CONNECTION_LOST.getValue());
                     } else if (lcuState == LcuState.WS_CONNECTED) {
@@ -83,6 +88,7 @@ public class LeagueConnectionsLifecycleManager implements WebSocketEventListener
             } catch (Exception e) {
                 lcuState = LcuState.DOWN;
                 e.printStackTrace();
+                logger.log("LCU lifecycle error: " + e);
             }
 
         }, 0, 2, TimeUnit.SECONDS);
@@ -108,10 +114,11 @@ public class LeagueConnectionsLifecycleManager implements WebSocketEventListener
             URI uri = new URI("wss://127.0.0.1:" + LCU_SERVER_PORT + "/");
             Map<String, String> headers = new HashMap<>();
             headers.put("Authorization", "Basic " + LCU_AUTHORIZATION_TOKEN);
-            lcuWebsocketClient = new LcuWebsocketClient(uri, headers, frontendWebsocketConnection, this);
+            lcuWebsocketClient = new LcuWebsocketClient(uri, headers, frontendWebsocketConnection, this, logger);
 
         } catch (Exception e) {
             e.printStackTrace();
+            logger.log("Failed to recreate LCU WebSocket client: " + e);
         }
     }
 

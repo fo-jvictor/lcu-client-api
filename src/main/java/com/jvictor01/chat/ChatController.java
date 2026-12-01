@@ -1,5 +1,7 @@
 package com.jvictor01.chat;
 
+import com.jvictor01.utils.Logger;
+
 import com.jvictor01.chat.dtos.BotFriendRequest;
 import com.jvictor01.chat.dtos.Chat;
 import com.jvictor01.chat.dtos.ChatParticipant;
@@ -19,9 +21,14 @@ import java.net.http.HttpResponse;
 import java.util.List;
 
 public class ChatController implements HttpHandler {
-    private ChatService chatService = new ChatService();
-    private final FriendRequestService friendRequestService = new FriendRequestService();
+    private final ChatService chatService;
+    private final FriendRequestService friendRequestService;
     private final String basePath = "/api/chat";
+
+    public ChatController(Logger logger) {
+        this.chatService = new ChatService(logger);
+        this.friendRequestService = new FriendRequestService(logger);
+    }
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {

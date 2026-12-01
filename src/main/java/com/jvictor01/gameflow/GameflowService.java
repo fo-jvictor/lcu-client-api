@@ -1,5 +1,7 @@
 package com.jvictor01.gameflow;
 
+import com.jvictor01.utils.Logger;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,8 +14,8 @@ public class GameflowService {
     private final HttpWebClient httpWebClient;
     private final ObjectMapper objectMapper;
 
-    public GameflowService() {
-        this.httpWebClient = new HttpWebClient();
+    public GameflowService(Logger logger) {
+        this.httpWebClient = new HttpWebClient(logger);
         this.objectMapper = new ObjectMapper();
     }
 

@@ -1,5 +1,7 @@
 package com.jvictor01.websockets.lcu;
 
+import com.jvictor01.utils.Logger;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jvictor01.gameflow.GameflowStateEnum;
@@ -22,20 +24,25 @@ public class LcuWebsocketClient extends WebSocketClient {
     private boolean readyCheckNotified = false;
     private boolean queueNotified = false;
     private boolean champSelectNotified = false;
-    private final MatchmakingService matchmakingService = new MatchmakingService();
+    private final MatchmakingService matchmakingService;
+    private final Logger logger;
 
     public LcuWebsocketClient(URI serverUri, Map<String, String> httpHeaders,
                               FrontendWebsocketConnection frontendWebsocketConnection,
-                              WebSocketEventListener webSocketEventListener) {
+                              WebSocketEventListener webSocketEventListener,
+                              Logger logger) {
         super(serverUri, httpHeaders);
         setSocketFactory(SSLContextFactory.createTrustAllSSLContext().getSocketFactory());
         this.frontendWebsocketConnection = frontendWebsocketConnection;
         this.webSocketEventListener = webSocketEventListener;
+        this.logger = logger;
+        this.matchmakingService = new MatchmakingService(logger);
     }
 
     @Override
     public void onOpen(ServerHandshake handshakedata) {
         System.out.println("Connected to LCU WebSocket");
+        logger.log("Connected to LCU WebSocket");
         this.send(LcuWebsocketEvents.LOBBY_INFORMATION);
         this.send(LcuWebsocketEvents.MATCHMAKING_READY_CHECK);
         this.send(LcuWebsocketEvents.GAMEFLOW_PHASE);
@@ -79,12 +86,13 @@ public class LcuWebsocketClient extends WebSocketClient {
     @Override
     public void onClose(int code, String reason, boolean remote) {
         System.out.println("Disconnected from LCU WebSocket. Code: " + code + ", Reason: " + reason);
+        logger.log("Disconnected from LCU WebSocket. Code: " + code + ", Reason: " + reason);
         this.webSocketEventListener.onClose();
     }
 
     @Override
     public void onError(Exception ex) {
-//        ex.printStackTrace();
+        logger.log("LCU WebSocket error: " + ex);
     }
 
     private void handleMatchmaking(JsonNode data) {

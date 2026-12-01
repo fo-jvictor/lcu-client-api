@@ -1,12 +1,12 @@
 package com.jvictor01.summoners;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jvictor01.http.HttpMethods;
 import com.jvictor01.http.HttpWebClient;
 import com.jvictor01.summoners.dtos.BackgroundImageRequest;
 import com.jvictor01.summoners.dtos.Summoner;
+import com.jvictor01.utils.Logger;
 import org.json.JSONObject;
 
 import java.net.http.HttpResponse;
@@ -16,10 +16,12 @@ import java.util.List;
 public class SummonerService {
     private final ObjectMapper objectMapper;
     private final HttpWebClient httpWebClient;
+    private final Logger logger;
 
-    public SummonerService() {
+    public SummonerService(Logger logger) {
         this.objectMapper = new ObjectMapper();
-        this.httpWebClient = new HttpWebClient();
+        this.httpWebClient = new HttpWebClient(logger);
+        this.logger = logger;
     }
 
     public HttpResponse<String> changeSummonerBackgroundProfileImage(BackgroundImageRequest backgroundImageRequest) {
@@ -81,6 +83,7 @@ public class SummonerService {
 
     public Summoner loadOwnSummonerDetails() {
         HttpResponse<String> stringHttpResponse = httpWebClient.buildRequestForLcu(SummonerEndpoints.CURRENT_SUMMONER, HttpMethods.GET);
+        logger.log("loadOwnSummonerDetails call: " + stringHttpResponse.toString());
         JSONObject jsonObject = new JSONObject(stringHttpResponse.body());
         return new Summoner(jsonObject);
     }

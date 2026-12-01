@@ -1,5 +1,6 @@
 package com.jvictor01.chat;
 
+import com.jvictor01.utils.Logger;
 import com.jvictor01.chat.dtos.BotFriendRequest;
 import com.jvictor01.chat.dtos.BotReason;
 import com.jvictor01.chat.dtos.DeclineBotsResult;
@@ -20,8 +21,8 @@ public class FriendRequestService {
 
     private final HttpWebClient httpWebClient;
 
-    public FriendRequestService() {
-        this.httpWebClient = new HttpWebClient();
+    public FriendRequestService(Logger logger) {
+        this.httpWebClient = new HttpWebClient(logger);
     }
 
     public Response<List<FriendRequest>> getFriendRequests() {

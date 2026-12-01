@@ -1,5 +1,7 @@
 package com.jvictor01.websockets.frontend_connection;
 
+import com.jvictor01.utils.Logger;
+
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -21,8 +23,10 @@ public class FrontendWebsocketConnection {
     private volatile boolean isHeartbeatRunning = false;
     private final AtomicLong connectionId = new AtomicLong(0);
 
-    public FrontendWebsocketConnection() {
+    private final Logger logger;
 
+    public FrontendWebsocketConnection(Logger logger) {
+        this.logger = logger;
     }
 
     public void connect() {
@@ -41,6 +45,7 @@ public class FrontendWebsocketConnection {
                         InputStream inputStream = this.client.getInputStream();
                         this.outputStream = this.client.getOutputStream();
                         handshake(new Scanner(inputStream, StandardCharsets.UTF_8));
+                        logger.log("Frontend websocket connected: " + newClient.getInetAddress().getHostAddress());
                         startHeartbeat(newConnectionId);
                     } catch (Exception e) {
                         throw new RuntimeException("Failed to start WebSocket server", e);
@@ -51,6 +56,7 @@ public class FrontendWebsocketConnection {
             thread.start();
         } catch (Exception e) {
             e.printStackTrace();
+            logger.log("Failed to start frontend websocket server: " + e);
         }
     }
 

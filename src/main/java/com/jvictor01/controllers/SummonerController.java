@@ -1,5 +1,7 @@
 package com.jvictor01.controllers;
 
+import com.jvictor01.utils.Logger;
+
 import com.jvictor01.summoners.dtos.BackgroundImageRequest;
 import com.jvictor01.summoners.dtos.Summoner;
 import com.jvictor01.summoners.SummonerService;
@@ -13,8 +15,12 @@ import java.net.http.HttpResponse;
 
 
 public class SummonerController implements HttpHandler {
-    private final SummonerService summonerService = new SummonerService();
+    private final SummonerService summonerService;
     private final String basePath = "/api/summoners";
+
+    public SummonerController(Logger logger) {
+        this.summonerService = new SummonerService(logger);
+    }
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {

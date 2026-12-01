@@ -1,5 +1,7 @@
 package com.jvictor01.controllers;
 
+import com.jvictor01.utils.Logger;
+
 import com.jvictor01.gameflow.GameflowService;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -8,8 +10,12 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 public class GameFlowController implements HttpHandler {
-    private final GameflowService gameflowService = new GameflowService();
+    private final GameflowService gameflowService;
     private final String basePath = "/api/gameflow";
+
+    public GameFlowController(Logger logger) {
+        this.gameflowService = new GameflowService(logger);
+    }
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {

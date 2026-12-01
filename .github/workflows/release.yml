@@ -22,7 +22,13 @@ jobs:
         shell: bash
         run: ./gradlew.bat packageApp -PappVersion="${GITHUB_REF_NAME#v}"
 
-      # release notes = the annotated tag message: git tag -a v1.2.0 -F notes.md
+      # checkout recreates the tag as a lightweight one (no message), so --notes-from-tag would read the commit message instead;
+      # re-fetching the real tag object restores the annotation
+      - name: Fetch annotated tag
+        shell: bash
+        run: git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+
+      # release notes = the annotated tag message: git tag -a v1.2.0 --cleanup=verbatim -F notes.md
       - name: Publish release
         shell: bash
         env:

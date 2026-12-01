@@ -1,5 +1,7 @@
 package com.jvictor01.controllers;
 
+import com.jvictor01.utils.Logger;
+
 import com.jvictor01.http.Response;
 import com.jvictor01.http.ResponseUtils;
 import com.jvictor01.lobby.LobbyService;
@@ -16,9 +18,14 @@ import java.net.http.HttpResponse;
 
 public class MatchmakingController implements HttpHandler {
 
-    private final LobbyService lobbyService = new LobbyService();
-    private final MatchmakingService matchmakingService = new MatchmakingService();
+    private final LobbyService lobbyService;
+    private final MatchmakingService matchmakingService;
     private final String basePath = "/api/matchmaking";
+
+    public MatchmakingController(Logger logger) {
+        this.lobbyService = new LobbyService(logger);
+        this.matchmakingService = new MatchmakingService(logger);
+    }
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {

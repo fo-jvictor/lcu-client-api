@@ -1,5 +1,7 @@
 package com.jvictor01.lobby;
 
+import com.jvictor01.utils.Logger;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -19,9 +21,9 @@ public class LobbyService {
     private final SummonerService summonerService;
     private final ObjectMapper objectMapper;
 
-    public LobbyService() {
-        this.httpWebClient = new HttpWebClient();
-        this.summonerService = new SummonerService();
+    public LobbyService(Logger logger) {
+        this.httpWebClient = new HttpWebClient(logger);
+        this.summonerService = new SummonerService(logger);
         this.objectMapper = new ObjectMapper();
     }
 
