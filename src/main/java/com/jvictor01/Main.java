@@ -26,13 +26,20 @@ import static com.jvictor01.app_setup.LeagueApisSetup.*;
 
 public class Main {
     public static void main(String[] args) throws IOException, AWTException {
+        System.out.println("Starting LCUClient...");
+        long mainStart = System.currentTimeMillis();
+
         Logger logger = new Logger();
+        ProcessHandle.current().info().startInstant().ifPresent(launch ->
+                logger.log("startup: JVM took " + (mainStart - launch.toEpochMilli()) + " ms to reach main"));
 
         LeagueProcessUtils leagueProcessUtils = new LeagueProcessUtils();
         leagueProcessUtils.setUpLeagueClient();
+        logger.log("startup: League client found after " + (System.currentTimeMillis() - mainStart) + " ms");
 
         LeagueApisSetup leagueApisSetup = new LeagueApisSetup();
         leagueApisSetup.displayConnectionInfo();
+        logger.log("startup: QR code shown after " + (System.currentTimeMillis() - mainStart) + " ms");
 
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
 
@@ -75,6 +82,7 @@ public class Main {
             e.printStackTrace();
             logger.log("Startup error: " + e);
         }
+        logger.log("startup: ready after " + (System.currentTimeMillis() - mainStart) + " ms");
 
         if (SystemTray.isSupported()) {
             SystemTray tray = SystemTray.getSystemTray();

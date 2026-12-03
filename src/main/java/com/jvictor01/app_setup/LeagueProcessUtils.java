@@ -3,12 +3,22 @@ package com.jvictor01.app_setup;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.Optional;
 
 public class LeagueProcessUtils {
 
     private final LeagueApisSetup leagueApisSetup = new LeagueApisSetup();
 
     public boolean isLeagueUxRunning() {
+        boolean foundByProcessHandle = ProcessHandle.allProcesses()
+                .map(process -> process.info().command())
+                .flatMap(Optional::stream)
+                .anyMatch(command -> command.toLowerCase().endsWith("leagueclientux.exe"));
+
+        if (foundByProcessHandle) {
+            return true;
+        }
+
         Runtime runtime = Runtime.getRuntime();
         String[] str = {"tasklist"};
         try {
