@@ -53,6 +53,27 @@ public class LobbyController implements HttpHandler {
             return;
         }
 
+        if ("/received-invitations".equalsIgnoreCase(subpath)) {
+            Response<List<ReceivedInvitation>> receivedInvitations = lobbyService.getReceivedInvitations();
+            ResponseUtils.send(exchange, receivedInvitations.getStatusCode(), receivedInvitations.getBody());
+            return;
+        }
+
+        if (subpath.startsWith("/received-invitations/")) {
+            String[] pathParts = subpath.split("/");
+            String invitationId = pathParts.length == 4 ? pathParts[2] : "";
+            String action = pathParts.length == 4 ? pathParts[3] : "";
+
+            if ("accept".equals(action)) {
+                ResponseUtils.send(exchange, lobbyService.acceptReceivedInvitation(invitationId).statusCode());
+            } else if ("decline".equals(action)) {
+                ResponseUtils.send(exchange, lobbyService.declineReceivedInvitation(invitationId).statusCode());
+            } else {
+                ResponseUtils.send(exchange, 404);
+            }
+            return;
+        }
+
         if ("/current-game-queue".equals(subpath)) {
             Response<GameQueue> gameQueueResponse = lobbyService.getCurrentGameQueue();
             ResponseUtils.send(exchange, gameQueueResponse.getStatusCode(), gameQueueResponse.getBody());

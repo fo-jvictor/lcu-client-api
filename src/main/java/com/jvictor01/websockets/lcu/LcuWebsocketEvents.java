@@ -19,4 +19,8 @@ public class LcuWebsocketEvents {
     public static final String GAMEFLOW_PHASE = """
             [5, "OnJsonApiEvent_lol-gameflow_v1_gameflow-phase"]
             """;
+
+    public static final String LOBBY_RECEIVED_INVITATIONS = """
+            [5, "OnJsonApiEvent_lol-lobby_v2_received-invitations"]
+            """;
 }

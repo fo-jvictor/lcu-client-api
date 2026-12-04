@@ -49,6 +49,36 @@ public class LobbyService {
         return httpWebClient.buildRequestForLcu(LobbyEndpoints.LOBBY_V2, HttpMethods.POST, lobbySettings);
     }
 
+    public Response<List<ReceivedInvitation>> getReceivedInvitations() {
+        HttpResponse<String> response = httpWebClient.buildRequestForLcu(LobbyEndpoints.RECEIVED_INVITATIONS, HttpMethods.GET);
+
+        try {
+            List<ReceivedInvitation> invitations = objectMapper.readValue(response.body(), new TypeReference<>() {
+            });
+
+            for (ReceivedInvitation invitation : invitations) {
+                if (invitation.getFromSummonerName() == null || invitation.getFromSummonerName().isEmpty()) {
+                    Summoner summonerByPuuid = summonerService.getSummonerByPuuid(invitation.getFromPuuid());
+                    invitation.setFromSummonerName(getSummonerName(summonerByPuuid));
+                }
+            }
+
+            return new Response<>(response.statusCode(), invitations);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public HttpResponse<String> acceptReceivedInvitation(String invitationId) {
+        String format = String.format(LobbyEndpoints.ACCEPT_RECEIVED_INVITATION, invitationId);
+        return httpWebClient.buildRequestForLcu(format, HttpMethods.POST);
+    }
+
+    public HttpResponse<String> declineReceivedInvitation(String invitationId) {
+        String format = String.format(LobbyEndpoints.DECLINE_RECEIVED_INVITATION, invitationId);
+        return httpWebClient.buildRequestForLcu(format, HttpMethods.POST);
+    }
+
     public Response<Lobby> getCurrentLobby() {
         HttpResponse<String> response = httpWebClient.buildRequestForLcu(LobbyEndpoints.LOBBY_V2, HttpMethods.GET);
         Summoner myself = summonerService.loadOwnSummonerDetails();

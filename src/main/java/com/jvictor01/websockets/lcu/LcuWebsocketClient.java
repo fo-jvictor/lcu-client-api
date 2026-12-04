@@ -1,12 +1,11 @@
 package com.jvictor01.websockets.lcu;
 
-import com.jvictor01.utils.Logger;
-
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jvictor01.gameflow.GameflowStateEnum;
-import com.jvictor01.matchmaking.dtos.AutoAcceptSettings;
 import com.jvictor01.matchmaking.MatchmakingService;
+import com.jvictor01.matchmaking.dtos.AutoAcceptSettings;
+import com.jvictor01.utils.Logger;
 import com.jvictor01.utils.trust_manager.SSLContextFactory;
 import com.jvictor01.websockets.frontend_connection.AvailableWebsocketEvents;
 import com.jvictor01.websockets.frontend_connection.FrontendWebsocketConnection;
@@ -46,6 +45,7 @@ public class LcuWebsocketClient extends WebSocketClient {
         this.send(LcuWebsocketEvents.LOBBY_INFORMATION);
         this.send(LcuWebsocketEvents.MATCHMAKING_READY_CHECK);
         this.send(LcuWebsocketEvents.GAMEFLOW_PHASE);
+        this.send(LcuWebsocketEvents.LOBBY_RECEIVED_INVITATIONS);
         this.webSocketEventListener.onOpen();
     }
 
@@ -62,6 +62,10 @@ public class LcuWebsocketClient extends WebSocketClient {
             String uri = event.path("uri").asText();
             String eventType = event.path("eventType").asText();
             JsonNode data = event.path("data");
+
+            if (uri.contains("/received-invitations")) {
+                frontendWebsocketConnection.sendMessage(AvailableWebsocketEvents.INVITATIONS_UPDATED.getValue());
+            }
 
             if (uri.contains("/lol-matchmaking")) {
                 handleMatchmaking(data);
