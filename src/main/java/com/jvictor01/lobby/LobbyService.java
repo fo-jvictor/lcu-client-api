@@ -17,11 +17,13 @@ import java.net.http.HttpResponse;
 import java.util.*;
 
 public class LobbyService {
+    private final Logger logger;
     private final HttpWebClient httpWebClient;
     private final SummonerService summonerService;
     private final ObjectMapper objectMapper;
 
     public LobbyService(Logger logger) {
+        this.logger = logger;
         this.httpWebClient = new HttpWebClient(logger);
         this.summonerService = new SummonerService(logger);
         this.objectMapper = new ObjectMapper();
@@ -37,6 +39,7 @@ public class LobbyService {
             SearchState searchState = objectMapper.readValue(response.body(), SearchState.class);
             return new Response<>(response.statusCode(), searchState);
         } catch (JsonProcessingException e) {
+            logger.logError("getLobbySearchState", e);
             return new Response<>(500, null);
         }
     }
@@ -81,6 +84,10 @@ public class LobbyService {
 
     public Response<Lobby> getCurrentLobby() {
         HttpResponse<String> response = httpWebClient.buildRequestForLcu(LobbyEndpoints.LOBBY_V2, HttpMethods.GET);
+        if (response.statusCode() != 200) {
+            return new Response<>(response.statusCode(), null);
+        }
+
         Summoner myself = summonerService.loadOwnSummonerDetails();
         try {
             Lobby lobby = objectMapper.readValue(response.body(), Lobby.class);
@@ -112,6 +119,10 @@ public class LobbyService {
 
     public Response<GameQueue> getCurrentGameQueue() {
         HttpResponse<String> response = httpWebClient.buildRequestForLcu(LobbyEndpoints.LOBBY_V2, HttpMethods.GET);
+        if (response.statusCode() != 200) {
+            return new Response<>(response.statusCode(), null);
+        }
+
         JSONObject gameConfig = new JSONObject(response.body()).getJSONObject("gameConfig");
         Integer queueId = (Integer) gameConfig.get("queueId");
 
@@ -130,6 +141,7 @@ public class LobbyService {
             return new Response<>(response.statusCode(), gameQueue);
 
         } catch (Exception e) {
+            logger.logError("getCurrentGameQueue", e);
             return new Response<>(500, null);
         }
     }
@@ -153,6 +165,7 @@ public class LobbyService {
             return new Response<>(response.statusCode(), onlineFriend);
 
         } catch (Exception e) {
+            logger.logError("getSuggestedPlayers", e);
             return new Response<>(500, null);
         }
 
@@ -221,6 +234,7 @@ public class LobbyService {
             return new Response<>(response.statusCode(), availableGameQueues);
 
         } catch (Exception e) {
+            logger.logError("getAvailableGameQueues", e);
             return new Response<>(500, null);
         }
     }
@@ -260,6 +274,7 @@ public class LobbyService {
 
             return new Response<>(response.statusCode(), filteredInvitations);
         } catch (JsonProcessingException e) {
+            logger.logError("getInvitations", e);
             return new Response<>(response.statusCode(), null);
         }
     }

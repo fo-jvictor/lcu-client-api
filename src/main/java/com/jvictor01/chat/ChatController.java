@@ -21,11 +21,13 @@ import java.net.http.HttpResponse;
 import java.util.List;
 
 public class ChatController implements HttpHandler {
+    private final Logger logger;
     private final ChatService chatService;
     private final FriendRequestService friendRequestService;
     private final String basePath = "/api/chat";
 
     public ChatController(Logger logger) {
+        this.logger = logger;
         this.chatService = new ChatService(logger);
         this.friendRequestService = new FriendRequestService(logger);
     }
@@ -43,46 +45,51 @@ public class ChatController implements HttpHandler {
             return;
         }
 
-        if ("/me".equalsIgnoreCase(subpath)) {
-            Response<Chat> chatInformation = chatService.getChatInformation();
-            ResponseUtils.send(exchange, chatInformation.getStatusCode(), chatInformation);
-            return;
-        }
+        try {
+            if ("/me".equalsIgnoreCase(subpath)) {
+                Response<Chat> chatInformation = chatService.getChatInformation();
+                ResponseUtils.send(exchange, chatInformation.getStatusCode(), chatInformation);
+                return;
+            }
 
-        if ("/champ-select-participants".equalsIgnoreCase(subpath)) {
-            Response<List<ChatParticipant>> response = chatService.getChampSelectParticipants();
-            ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
-            return;
-        }
+            if ("/champ-select-participants".equalsIgnoreCase(subpath)) {
+                Response<List<ChatParticipant>> response = chatService.getChampSelectParticipants();
+                ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
+                return;
+            }
 
-        if ("/friend-requests/bots".equalsIgnoreCase(subpath)) {
-            Response<List<BotFriendRequest>> response = friendRequestService.findBotFriendRequests();
-            ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
-            return;
-        }
+            if ("/friend-requests/bots".equalsIgnoreCase(subpath)) {
+                Response<List<BotFriendRequest>> response = friendRequestService.findBotFriendRequests();
+                ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
+                return;
+            }
 
-        if ("/friend-requests/bots/decline".equalsIgnoreCase(subpath) && "POST".equalsIgnoreCase(exchange.getRequestMethod())) {
-            Response<DeclineBotsResult> response = friendRequestService.declineBotFriendRequests();
-            ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
-            return;
-        }
+            if ("/friend-requests/bots/decline".equalsIgnoreCase(subpath) && "POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                Response<DeclineBotsResult> response = friendRequestService.declineBotFriendRequests();
+                ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
+                return;
+            }
 
-        if ("/update-league-rank".equalsIgnoreCase(subpath)) {
-            UpdateRankedData updateRankedData = JsonBodyParser.toDto(exchange, UpdateRankedData::new);
-            HttpResponse<String> response = chatService.updateRankedQueueData(updateRankedData);
-            ResponseUtils.send(exchange, response.statusCode());
-        }
+            if ("/update-league-rank".equalsIgnoreCase(subpath)) {
+                UpdateRankedData updateRankedData = JsonBodyParser.toDto(exchange, UpdateRankedData::new);
+                HttpResponse<String> response = chatService.updateRankedQueueData(updateRankedData);
+                ResponseUtils.send(exchange, response.statusCode());
+            }
 
-        if ("/icon".equalsIgnoreCase(subpath)) {
-            UpdateChatIcon updateChatIcon = JsonBodyParser.toDto(exchange, UpdateChatIcon::new);
-            HttpResponse<String> response = chatService.updateChatIcon(updateChatIcon);
-            ResponseUtils.send(exchange, response.statusCode(), response.body());
-        }
+            if ("/icon".equalsIgnoreCase(subpath)) {
+                UpdateChatIcon updateChatIcon = JsonBodyParser.toDto(exchange, UpdateChatIcon::new);
+                HttpResponse<String> response = chatService.updateChatIcon(updateChatIcon);
+                ResponseUtils.send(exchange, response.statusCode(), response.body());
+            }
 
-        if ("/status-message".equalsIgnoreCase(subpath)) {
-            UpdateStatusMessage updateStatusMessage = JsonBodyParser.toDto(exchange, UpdateStatusMessage::new);
-            HttpResponse<String> response = chatService.updateStatusMessage(updateStatusMessage);
-            ResponseUtils.send(exchange, response.statusCode(), response.body());
+            if ("/status-message".equalsIgnoreCase(subpath)) {
+                UpdateStatusMessage updateStatusMessage = JsonBodyParser.toDto(exchange, UpdateStatusMessage::new);
+                HttpResponse<String> response = chatService.updateStatusMessage(updateStatusMessage);
+                ResponseUtils.send(exchange, response.statusCode(), response.body());
+            }
+        } catch (Exception e) {
+            logger.logError(exchange.getRequestMethod() + " " + exchange.getRequestURI(), e);
+            throw e;
         }
     }
 }

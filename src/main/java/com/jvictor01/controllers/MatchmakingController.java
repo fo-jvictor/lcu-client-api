@@ -18,11 +18,13 @@ import java.net.http.HttpResponse;
 
 public class MatchmakingController implements HttpHandler {
 
+    private final Logger logger;
     private final LobbyService lobbyService;
     private final MatchmakingService matchmakingService;
     private final String basePath = "/api/matchmaking";
 
     public MatchmakingController(Logger logger) {
+        this.logger = logger;
         this.lobbyService = new LobbyService(logger);
         this.matchmakingService = new MatchmakingService(logger);
     }
@@ -40,46 +42,50 @@ public class MatchmakingController implements HttpHandler {
             return;
         }
 
-        if ("/search-state".equals(subpath)) {
-            Response<SearchState> response = lobbyService.getLobbySearchState();
-            ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
-            return;
-        }
-
-        if ("/search".equals(subpath)) {
-            HttpResponse<String> response = lobbyService.matchmakingSearch();
-            ResponseUtils.send(exchange, response.statusCode(), response.body());
-            return;
-        }
-
-        if ("/cancel".equals(subpath)) {
-            HttpResponse<String> response = lobbyService.cancelMatchmakingSearch();
-            ResponseUtils.send(exchange, response.statusCode());
-            return;
-        }
-
-        if ("/accept".equalsIgnoreCase(subpath)) {
-            HttpResponse<String> stringHttpResponse = matchmakingService.postReadyCheckAccept();
-            //TODO: create a service to handle the error response from LCU
-            ResponseUtils.send(exchange, stringHttpResponse.statusCode(), stringHttpResponse.body());
-            return;
-        }
-
-        if ("/decline".equalsIgnoreCase(subpath)) {
-            HttpResponse<String> response = matchmakingService.postReadyCheckDecline();
-            ResponseUtils.send(exchange, response.statusCode());
-            return;
-        }
-
-        if ("/auto-accept".equalsIgnoreCase(subpath)) {
-            if ("POST".equalsIgnoreCase(exchange.getRequestMethod())) {
-                AutoAccept autoAccept = JsonBodyParser.toDto(exchange, AutoAccept::new);
-                AutoAcceptSettings.setEnabled(autoAccept.isEnabled());
+        try {
+            if ("/search-state".equals(subpath)) {
+                Response<SearchState> response = lobbyService.getLobbySearchState();
+                ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
+                return;
             }
-            ResponseUtils.send(exchange, 200, new AutoAccept(AutoAcceptSettings.isEnabled()));
-            return;
-        }
 
+            if ("/search".equals(subpath)) {
+                HttpResponse<String> response = lobbyService.matchmakingSearch();
+                ResponseUtils.send(exchange, response.statusCode(), response.body());
+                return;
+            }
+
+            if ("/cancel".equals(subpath)) {
+                HttpResponse<String> response = lobbyService.cancelMatchmakingSearch();
+                ResponseUtils.send(exchange, response.statusCode());
+                return;
+            }
+
+            if ("/accept".equalsIgnoreCase(subpath)) {
+                HttpResponse<String> stringHttpResponse = matchmakingService.postReadyCheckAccept();
+                //TODO: create a service to handle the error response from LCU
+                ResponseUtils.send(exchange, stringHttpResponse.statusCode(), stringHttpResponse.body());
+                return;
+            }
+
+            if ("/decline".equalsIgnoreCase(subpath)) {
+                HttpResponse<String> response = matchmakingService.postReadyCheckDecline();
+                ResponseUtils.send(exchange, response.statusCode());
+                return;
+            }
+
+            if ("/auto-accept".equalsIgnoreCase(subpath)) {
+                if ("POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                    AutoAccept autoAccept = JsonBodyParser.toDto(exchange, AutoAccept::new);
+                    AutoAcceptSettings.setEnabled(autoAccept.isEnabled());
+                }
+                ResponseUtils.send(exchange, 200, new AutoAccept(AutoAcceptSettings.isEnabled()));
+                return;
+            }
+        } catch (Exception e) {
+            logger.logError(exchange.getRequestMethod() + " " + exchange.getRequestURI(), e);
+            throw e;
+        }
     }
 }
 

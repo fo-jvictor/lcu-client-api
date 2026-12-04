@@ -65,16 +65,32 @@ public class HttpWebClient {
                     HttpRequest.BodyPublishers.ofString(writeRequestBody(requestBody), StandardCharsets.UTF_8));
         }
 
+        String request = api + " " + method.getValue() + " " + endpoint;
+        long start = System.currentTimeMillis();
+
         try {
             HttpResponse<String> response = this.httpClient.send(httpRequestBuilder.build(), HttpResponse.BodyHandlers.ofString());
-            logger.log(response.toString());
+            logResponse(request, requestBody, response, System.currentTimeMillis() - start);
             return response;
         } catch (IOException | InterruptedException e) {
-            logger.log("request failed: " + method.getValue() + " " + endpoint + " - " + e);
+            logger.log(request + " -> failed (" + (System.currentTimeMillis() - start) + " ms): " + e);
             throw new RuntimeException(e);
         }
     }
 
+    private void logResponse(String request, Object requestBody, HttpResponse<String> response, long duration) {
+        int status = response.statusCode();
+        String summary = request + " -> " + status + " (" + duration + " ms)";
+        boolean success = status >= 200 && status < 300;
+
+        if (success) {
+            logger.log(summary);
+            return;
+        }
+
+        String sent = requestBody == null ? "" : " | sent: " + writeRequestBody(requestBody);
+        logger.log(summary + sent + " | response: " + response.body());
+    }
 
     private String writeRequestBody(Object object) {
         try {

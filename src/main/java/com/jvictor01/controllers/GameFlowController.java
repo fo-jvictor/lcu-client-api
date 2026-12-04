@@ -10,10 +10,12 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 public class GameFlowController implements HttpHandler {
+    private final Logger logger;
     private final GameflowService gameflowService;
     private final String basePath = "/api/gameflow";
 
     public GameFlowController(Logger logger) {
+        this.logger = logger;
         this.gameflowService = new GameflowService(logger);
     }
 
@@ -30,15 +32,20 @@ public class GameFlowController implements HttpHandler {
             return;
         }
 
-        if ("/session".equalsIgnoreCase(subpath)) {
-            exchange.getResponseHeaders().set("Content-Type", "application/json");
-            String gameFlowSession = gameflowService.getGameFlowSession();
-            String jsonResponse = "{\"phase\": \"" + gameFlowSession + "\"}";
-            byte[] responseBytes = jsonResponse.getBytes();
-            exchange.sendResponseHeaders(200, responseBytes.length);
-            OutputStream responseBody = exchange.getResponseBody();
-            responseBody.write(responseBytes);
-            responseBody.close();
+        try {
+            if ("/session".equalsIgnoreCase(subpath)) {
+                exchange.getResponseHeaders().set("Content-Type", "application/json");
+                String gameFlowSession = gameflowService.getGameFlowSession();
+                String jsonResponse = "{\"phase\": \"" + gameFlowSession + "\"}";
+                byte[] responseBytes = jsonResponse.getBytes();
+                exchange.sendResponseHeaders(200, responseBytes.length);
+                OutputStream responseBody = exchange.getResponseBody();
+                responseBody.write(responseBytes);
+                responseBody.close();
+            }
+        } catch (Exception e) {
+            logger.logError(exchange.getRequestMethod() + " " + exchange.getRequestURI(), e);
+            throw e;
         }
     }
 

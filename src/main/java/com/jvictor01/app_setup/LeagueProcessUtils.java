@@ -40,10 +40,9 @@ public class LeagueProcessUtils {
 
     public void setUpLeagueClient() {
         boolean leagueUxRunning = isLeagueUxRunning();
-
+        System.out.println("Waiting for League to start...");
         while (!leagueUxRunning) {
             try {
-                System.out.println("Waiting for League UX to start...");
                 Thread.sleep(5000);
                 leagueUxRunning = isLeagueUxRunning();
             } catch (InterruptedException e) {

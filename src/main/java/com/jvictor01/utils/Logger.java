@@ -9,6 +9,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.Locale;
 
@@ -41,6 +42,15 @@ public class Logger {
 
     }
 
+    public void logError(String context, Throwable error) {
+        String location = Arrays.stream(error.getStackTrace())
+                .filter(frame -> frame.getClassName().startsWith("com.jvictor01"))
+                .findFirst()
+                .map(frame -> " at " + frame)
+                .orElse("");
+
+        log("ERROR " + context + ": " + error + location);
+    }
 
     private synchronized File getLogFileToWrite() {
         String exePath = System.getProperty("jpackage.app-path");

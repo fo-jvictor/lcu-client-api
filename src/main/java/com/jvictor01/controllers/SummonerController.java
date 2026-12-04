@@ -15,10 +15,12 @@ import java.net.http.HttpResponse;
 
 
 public class SummonerController implements HttpHandler {
+    private final Logger logger;
     private final SummonerService summonerService;
     private final String basePath = "/api/summoners";
 
     public SummonerController(Logger logger) {
+        this.logger = logger;
         this.summonerService = new SummonerService(logger);
     }
 
@@ -35,25 +37,29 @@ public class SummonerController implements HttpHandler {
             return;
         }
 
-        if ("/myself".equalsIgnoreCase(subpath)) {
-            Summoner summoner = summonerService.loadOwnSummonerDetails();
-            ResponseUtils.send(exchange, 200, summoner);
-            return;
-        }
+        try {
+            if ("/myself".equalsIgnoreCase(subpath)) {
+                Summoner summoner = summonerService.loadOwnSummonerDetails();
+                ResponseUtils.send(exchange, 200, summoner);
+                return;
+            }
 
-        if ("/summoner-by-id".equalsIgnoreCase(subpath)) {
-            String rawQuery = exchange.getRequestURI().getRawQuery();
-            String[] split = rawQuery.split("=", 2);
-            String summonerId = split[1];
-            Summoner summonerById = summonerService.getSummonerById(Long.valueOf(summonerId));
-            ResponseUtils.send(exchange, 200, summonerById);
-        }
+            if ("/summoner-by-id".equalsIgnoreCase(subpath)) {
+                String rawQuery = exchange.getRequestURI().getRawQuery();
+                String[] split = rawQuery.split("=", 2);
+                String summonerId = split[1];
+                Summoner summonerById = summonerService.getSummonerById(Long.valueOf(summonerId));
+                ResponseUtils.send(exchange, 200, summonerById);
+            }
 
-        if ("/profile/background-skin".equalsIgnoreCase(subpath)) {
-            BackgroundImageRequest backgroundImageRequest = JsonBodyParser.toDto(exchange, BackgroundImageRequest::new);
-            HttpResponse<String> response = summonerService.changeSummonerBackgroundProfileImage(backgroundImageRequest);
-            ResponseUtils.send(exchange, response.statusCode(), response.body());
+            if ("/profile/background-skin".equalsIgnoreCase(subpath)) {
+                BackgroundImageRequest backgroundImageRequest = JsonBodyParser.toDto(exchange, BackgroundImageRequest::new);
+                HttpResponse<String> response = summonerService.changeSummonerBackgroundProfileImage(backgroundImageRequest);
+                ResponseUtils.send(exchange, response.statusCode(), response.body());
+            }
+        } catch (Exception e) {
+            logger.logError(exchange.getRequestMethod() + " " + exchange.getRequestURI(), e);
+            throw e;
         }
-
     }
 }

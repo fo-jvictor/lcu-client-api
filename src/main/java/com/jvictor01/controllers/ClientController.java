@@ -12,10 +12,12 @@ import java.io.IOException;
 public class ClientController implements HttpHandler {
     private static final String RESTART_UX = "/riotclient/kill-and-restart-ux";
 
+    private final Logger logger;
     private final HttpWebClient httpWebClient;
     private final String basePath = "/api/client";
 
     public ClientController(Logger logger) {
+        this.logger = logger;
         this.httpWebClient = new HttpWebClient(logger);
     }
 
@@ -30,14 +32,19 @@ public class ClientController implements HttpHandler {
             return;
         }
 
-        String subpath = RequestRouteHelper.getSubpathByBaseRoute(basePath, exchange.getRequestURI().getRawPath());
+        try {
+            String subpath = RequestRouteHelper.getSubpathByBaseRoute(basePath, exchange.getRequestURI().getRawPath());
 
-        if ("/restart-ui".equals(subpath)) {
-            ResponseUtils.send(exchange, httpWebClient.buildRequestForLcu(RESTART_UX, HttpMethods.POST).statusCode());
-            return;
+            if ("/restart-ui".equals(subpath)) {
+                ResponseUtils.send(exchange, httpWebClient.buildRequestForLcu(RESTART_UX, HttpMethods.POST).statusCode());
+                return;
+            }
+
+            ResponseUtils.send(exchange, 404);
+        } catch (Exception e) {
+            logger.logError(exchange.getRequestMethod() + " " + exchange.getRequestURI(), e);
+            throw e;
         }
-
-        ResponseUtils.send(exchange, 404);
     }
 
 }
