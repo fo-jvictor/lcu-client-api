@@ -48,6 +48,7 @@ public class Main {
         server.createContext("/api/summoners", new SummonerController(logger));
         server.createContext("/api/gameflow", new GameFlowController(logger));
         server.createContext("/api/chat", new ChatController(logger));
+        server.createContext("/api/client", new ClientController(logger));
         server.createContext("/", new StaticFileHandler());
 
         server.setExecutor(Executors.newFixedThreadPool(20));
