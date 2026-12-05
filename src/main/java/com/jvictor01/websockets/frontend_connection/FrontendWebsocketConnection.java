@@ -107,7 +107,7 @@ public class FrontendWebsocketConnection {
                         return;
                     }
 
-                    if (sendPingSafe()) {
+                    if (!sendPingSafe()) {
                         return;
                     }
 

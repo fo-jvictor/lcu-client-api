@@ -8,9 +8,13 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
 import java.io.IOException;
+import java.net.http.HttpResponse;
 
 public class ClientController implements HttpHandler {
     private static final String RESTART_UX = "/riotclient/kill-and-restart-ux";
+    private static final String UPDATE_STATE = "/patcher/v1/products/league_of_legends/state";
+    private static final String QUIT = "/process-control/v1/process/quit";
+    private static final String RECONNECT = "/lol-gameflow/v1/reconnect";
 
     private final Logger logger;
     private final HttpWebClient httpWebClient;
@@ -37,6 +41,22 @@ public class ClientController implements HttpHandler {
 
             if ("/restart-ui".equals(subpath)) {
                 ResponseUtils.send(exchange, httpWebClient.buildRequestForLcu(RESTART_UX, HttpMethods.POST).statusCode());
+                return;
+            }
+
+            if ("/update-state".equals(subpath)) {
+                HttpResponse<String> response = httpWebClient.buildRequestForLcu(UPDATE_STATE, HttpMethods.GET);
+                ResponseUtils.send(exchange, response.statusCode(), response.body());
+                return;
+            }
+
+            if ("/quit".equals(subpath)) {
+                ResponseUtils.send(exchange, httpWebClient.buildRequestForLcu(QUIT, HttpMethods.POST).statusCode());
+                return;
+            }
+
+            if ("/reconnect".equals(subpath)) {
+                ResponseUtils.send(exchange, httpWebClient.buildRequestForLcu(RECONNECT, HttpMethods.POST).statusCode());
                 return;
             }
 
