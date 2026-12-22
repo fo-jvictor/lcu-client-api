@@ -49,6 +49,12 @@ public class LobbyController implements HttpHandler {
                 return;
             }
 
+            if ("/play-again".equals(subpath)) {
+                HttpResponse<String> response = lobbyService.playAgain();
+                ResponseUtils.send(exchange, response.statusCode(), response.body());
+                return;
+            }
+
             if ("/current-lobby".equalsIgnoreCase(subpath)) {
                 Response<Lobby> currentLobby = lobbyService.getCurrentLobby();
                 ResponseUtils.send(exchange, currentLobby.getStatusCode(), currentLobby.getBody());

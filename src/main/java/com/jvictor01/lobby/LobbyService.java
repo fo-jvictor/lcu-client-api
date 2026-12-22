@@ -33,6 +33,10 @@ public class LobbyService {
         return httpWebClient.buildRequestForLcu(LobbyEndpoints.LOBBY_V2_MATCHMAKING_SEARCH, HttpMethods.POST);
     } 
 
+    public HttpResponse<String> playAgain() {
+        return httpWebClient.buildRequestForLcu(LobbyEndpoints.PLAY_AGAIN, HttpMethods.POST);
+    }
+
     public Response<SearchState> getLobbySearchState() {
         HttpResponse<String> response = httpWebClient.buildRequestForLcu(LobbyEndpoints.SEARCH_STATE, HttpMethods.GET);
         try {
