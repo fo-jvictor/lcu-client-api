@@ -23,4 +23,12 @@ public class LcuWebsocketEvents {
     public static final String LOBBY_RECEIVED_INVITATIONS = """
             [5, "OnJsonApiEvent_lol-lobby_v2_received-invitations"]
             """;
+
+    public static final String CURRENT_RUNE_PAGE = """
+            [5, "OnJsonApiEvent_lol-perks_v1_currentpage"]
+            """;
+
+    public static final String CHAMP_SELECT_SESSION = """
+            [5, "OnJsonApiEvent_lol-champ-select_v1_session"]
+            """;
 }

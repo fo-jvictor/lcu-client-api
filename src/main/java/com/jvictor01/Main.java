@@ -49,6 +49,8 @@ public class Main {
         server.createContext("/api/gameflow", new GameFlowController(logger));
         server.createContext("/api/chat", new ChatController(logger));
         server.createContext("/api/client", new ClientController(logger));
+        server.createContext("/api/champ-select", new ChampSelectController(logger));
+        server.createContext("/api/runes", new RunesController(logger));
         server.createContext("/", new StaticFileHandler());
 
         server.setExecutor(Executors.newFixedThreadPool(20));

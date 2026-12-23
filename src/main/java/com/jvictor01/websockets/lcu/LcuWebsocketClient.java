@@ -13,6 +13,8 @@ import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.handshake.ServerHandshake;
 
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 public class LcuWebsocketClient extends WebSocketClient {
@@ -46,6 +48,8 @@ public class LcuWebsocketClient extends WebSocketClient {
         this.send(LcuWebsocketEvents.MATCHMAKING_READY_CHECK);
         this.send(LcuWebsocketEvents.GAMEFLOW_PHASE);
         this.send(LcuWebsocketEvents.LOBBY_RECEIVED_INVITATIONS);
+        this.send(LcuWebsocketEvents.CHAMP_SELECT_SESSION);
+        this.send(LcuWebsocketEvents.CURRENT_RUNE_PAGE);
         this.webSocketEventListener.onOpen();
     }
 
@@ -73,6 +77,17 @@ public class LcuWebsocketClient extends WebSocketClient {
 
             if ("/lol-gameflow/v1/gameflow-phase".equals(uri)) {
                 handleGameflowPhase(data.asText());
+                return;
+            }
+
+            if ("/lol-perks/v1/currentpage".equals(uri)) {
+                logger.log("Rune page " + eventType + ": id=" + data.path("id").asLong());
+                frontendWebsocketConnection.sendMessage(AvailableWebsocketEvents.RUNES_UPDATED.getValue());
+                return;
+            }
+
+            if ("/lol-champ-select/v1/session".equals(uri)) {
+                handleChampSelectSession(eventType, data);
                 return;
             }
 
@@ -140,7 +155,48 @@ public class LcuWebsocketClient extends WebSocketClient {
         }
     }
 
+    private void handleChampSelectSession(String eventType, JsonNode session) {
+        if ("Delete".equalsIgnoreCase(eventType)) {
+            logger.log("Champ select session deleted");
+            return;
+        }
+
+        logChampSelectSession(eventType, session);
+        frontendWebsocketConnection.sendMessage(AvailableWebsocketEvents.CHAMP_SELECT_UPDATED.getValue());
+    }
+
+    private void logChampSelectSession(String eventType, JsonNode session) {
+        List<String> activeActions = new ArrayList<>();
+        for (JsonNode turn : session.path("actions")) {
+            for (JsonNode action : turn) {
+                if (action.path("isInProgress").asBoolean()) {
+                    activeActions.add(action.path("type").asText()
+                            + " id=" + action.path("id").asInt()
+                            + " cell=" + action.path("actorCellId").asInt()
+                            + " champion=" + action.path("championId").asInt());
+                }
+            }
+        }
+
+        List<String> myTeam = new ArrayList<>();
+        for (JsonNode member : session.path("myTeam")) {
+            myTeam.add("cell=" + member.path("cellId").asInt()
+                    + " champion=" + member.path("championId").asInt()
+                    + " intent=" + member.path("championPickIntent").asInt());
+        }
+
+        logger.log("Champ select " + eventType
+                + ": queue=" + session.path("queueId").asInt()
+                + " phase=" + session.path("timer").path("phase").asText()
+                + " timeLeft=" + session.path("timer").path("adjustedTimeLeftInPhase").asLong() + "ms"
+                + " myCell=" + session.path("localPlayerCellId").asInt()
+                + " active=" + activeActions
+                + " myTeam=" + myTeam);
+    }
+
     private void handleGameflowPhase(String phase) {
+        logger.log("Gameflow phase: " + phase);
+
         boolean matchmakingOrReadyCheckPhase = GameflowStateEnum.MATCHMAKING.getState().equalsIgnoreCase(phase)
                 || GameflowStateEnum.READY_CHECK.getState().equalsIgnoreCase(phase);
         if (!matchmakingOrReadyCheckPhase) {
