@@ -3,9 +3,12 @@ package com.jvictor01.runes;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jvictor01.champ_select.ChampionIdEnum;
 import com.jvictor01.http.HttpMethods;
 import com.jvictor01.http.HttpWebClient;
 import com.jvictor01.http.Response;
+import com.jvictor01.lobby.LCULobbyPositionType;
+import com.jvictor01.lobby.MapIdEnum;
 import com.jvictor01.runes.dtos.RecommendedRunePage;
 import com.jvictor01.runes.dtos.RunePage;
 import com.jvictor01.runes.dtos.RuneRecommendation;
@@ -55,8 +58,8 @@ public class RunesService {
         }
     }
 
-    public Response<List<RuneRecommendation>> getRecommendedPages(String championId, String position, String mapId) {
-        String recommendedPages = String.format(RunesEndpoints.RECOMMENDED_PAGES, championId, position, mapId);
+    public Response<List<RuneRecommendation>> getRecommendedPages(ChampionIdEnum champion, LCULobbyPositionType position, MapIdEnum map) {
+        String recommendedPages = String.format(RunesEndpoints.RECOMMENDED_PAGES, champion.getId(), position.name(), map.getId());
         HttpResponse<String> response = httpWebClient.buildRequestForLcu(recommendedPages, HttpMethods.GET);
         if (response.statusCode() != 200) {
             return new Response<>(response.statusCode(), null);

@@ -1,5 +1,8 @@
 package com.jvictor01.gameflow;
 
+import lombok.Getter;
+
+@Getter
 public enum GameflowStateEnum {
 
     //All possible gameflow states
@@ -22,10 +25,6 @@ public enum GameflowStateEnum {
 
     GameflowStateEnum(String state) {
         this.state = state;
-    }
-
-    public String getState() {
-        return state;
     }
 
     public static GameflowStateEnum getFromString(String state) {

@@ -1,7 +1,10 @@
 package com.jvictor01.controllers;
 
+import com.jvictor01.champ_select.ChampionIdEnum;
 import com.jvictor01.http.Response;
 import com.jvictor01.http.ResponseUtils;
+import com.jvictor01.lobby.LCULobbyPositionType;
+import com.jvictor01.lobby.MapIdEnum;
 import com.jvictor01.runes.RunesService;
 import com.jvictor01.runes.dtos.RecommendedRunePage;
 import com.jvictor01.runes.dtos.RunePage;
@@ -62,7 +65,11 @@ public class RunesController implements HttpHandler {
 
             if (subpath.matches("/recommended/\\d+/[A-Z]+/\\d+")) {
                 String[] params = subpath.split("/");
-                Response<List<RuneRecommendation>> response = runesService.getRecommendedPages(params[2], params[3], params[4]);
+                ChampionIdEnum champion = ChampionIdEnum.getFromId(Integer.parseInt(params[2]));
+                LCULobbyPositionType position = LCULobbyPositionType.getFromString(params[3]);
+                MapIdEnum map = MapIdEnum.getFromId(Integer.parseInt(params[4]));
+
+                Response<List<RuneRecommendation>> response = runesService.getRecommendedPages(champion, position, map);
                 ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
                 return;
             }
