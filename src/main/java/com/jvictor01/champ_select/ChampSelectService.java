@@ -83,4 +83,9 @@ public class ChampSelectService {
         return httpWebClient.buildRequestForLcu(ChampSelectEndpoints.MY_SELECTION, HttpMethods.PATCH, spells);
     }
 
+    public HttpResponse<String> answerSwap(SwapTypeEnum swapType, String swapId, SwapAnswerEnum answer) {
+        String endpoint = String.format(ChampSelectEndpoints.ANSWER_SWAP, swapType.getValue(), swapId, answer.getValue());
+        return httpWebClient.buildRequestForLcu(endpoint, HttpMethods.POST);
+    }
+
 }

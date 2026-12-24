@@ -1,13 +1,17 @@
 package com.jvictor01.lobby.dtos;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.List;
 
+@Getter
+@Setter
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class LowPriorityData {
     private String bustedLeaverAccessToken;
-    private List<Integer> penalizedSummonerIds;
+    private List<Long> penalizedSummonerIds;
     private int penaltyTime;
     private int penaltyTimeRemaining;
     private String reason;
@@ -15,43 +19,4 @@ public class LowPriorityData {
     public LowPriorityData() {
     }
 
-    public String getBustedLeaverAccessToken() {
-        return bustedLeaverAccessToken;
-    }
-
-    public void setBustedLeaverAccessToken(String bustedLeaverAccessToken) {
-        this.bustedLeaverAccessToken = bustedLeaverAccessToken;
-    }
-
-    public List<Integer> getPenalizedSummonerIds() {
-        return penalizedSummonerIds;
-    }
-
-    public void setPenalizedSummonerIds(List<Integer> penalizedSummonerIds) {
-        this.penalizedSummonerIds = penalizedSummonerIds;
-    }
-
-    public int getPenaltyTime() {
-        return penaltyTime;
-    }
-
-    public void setPenaltyTime(int penaltyTime) {
-        this.penaltyTime = penaltyTime;
-    }
-
-    public int getPenaltyTimeRemaining() {
-        return penaltyTimeRemaining;
-    }
-
-    public void setPenaltyTimeRemaining(int penaltyTimeRemaining) {
-        this.penaltyTimeRemaining = penaltyTimeRemaining;
-    }
-
-    public String getReason() {
-        return reason;
-    }
-
-    public void setReason(String reason) {
-        this.reason = reason;
-    }
 }

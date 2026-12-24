@@ -19,6 +19,7 @@ public class ChampSelectSession {
     private List<List<Action>> actions;
     private List<Trade> trades;
     private List<PickOrderSwap> pickOrderSwaps;
+    private List<PickOrderSwap> positionSwaps;
     private boolean benchEnabled;
     private List<BenchChampion> benchChampions;
     private boolean allowDuplicatePicks;

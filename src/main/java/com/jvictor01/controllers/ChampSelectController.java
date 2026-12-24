@@ -1,6 +1,8 @@
 package com.jvictor01.controllers;
 
 import com.jvictor01.champ_select.ChampSelectService;
+import com.jvictor01.champ_select.SwapAnswerEnum;
+import com.jvictor01.champ_select.SwapTypeEnum;
 import com.jvictor01.champ_select.dtos.ChampSelectAction;
 import com.jvictor01.champ_select.dtos.ChampSelectSpells;
 import com.jvictor01.http.Response;
@@ -28,7 +30,7 @@ public class ChampSelectController implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         exchange.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
-        exchange.getResponseHeaders().add("Access-Control-Allow-Methods", "GET, PATCH, OPTIONS");
+        exchange.getResponseHeaders().add("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
         exchange.getResponseHeaders().add("Access-Control-Allow-Headers", "*");
 
         if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
@@ -68,6 +70,15 @@ public class ChampSelectController implements HttpHandler {
             if ("/spells".equals(subpath) && "PATCH".equalsIgnoreCase(exchange.getRequestMethod())) {
                 ChampSelectSpells spells = JsonBodyParser.toDto(exchange, ChampSelectSpells::new);
                 HttpResponse<String> response = champSelectService.updateSpells(spells);
+                ResponseUtils.send(exchange, response.statusCode(), response.body());
+                return;
+            }
+
+            if (subpath.matches("/(pick-order|position|champion)-swaps/\\d+/(accept|decline)") && "POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                String[] params = subpath.split("/");
+                SwapTypeEnum swapType = SwapTypeEnum.getFromString(params[1]);
+                SwapAnswerEnum answer = SwapAnswerEnum.getFromString(params[3]);
+                HttpResponse<String> response = champSelectService.answerSwap(swapType, params[2], answer);
                 ResponseUtils.send(exchange, response.statusCode(), response.body());
                 return;
             }
