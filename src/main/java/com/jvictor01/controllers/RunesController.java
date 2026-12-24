@@ -1,8 +1,11 @@
 package com.jvictor01.controllers;
 
+import com.jvictor01.http.Response;
 import com.jvictor01.http.ResponseUtils;
 import com.jvictor01.runes.RunesService;
 import com.jvictor01.runes.dtos.RecommendedRunePage;
+import com.jvictor01.runes.dtos.RunePage;
+import com.jvictor01.runes.dtos.RuneRecommendation;
 import com.jvictor01.runes.dtos.SelectRunePage;
 import com.jvictor01.utils.JsonBodyParser;
 import com.jvictor01.utils.Logger;
@@ -11,6 +14,7 @@ import com.sun.net.httpserver.HttpHandler;
 
 import java.io.IOException;
 import java.net.http.HttpResponse;
+import java.util.List;
 
 public class RunesController implements HttpHandler {
     private final Logger logger;
@@ -38,14 +42,14 @@ public class RunesController implements HttpHandler {
             String method = exchange.getRequestMethod();
 
             if ("/pages".equals(subpath) && "GET".equalsIgnoreCase(method)) {
-                HttpResponse<String> response = runesService.getPages();
-                ResponseUtils.send(exchange, response.statusCode(), response.body());
+                Response<List<RunePage>> response = runesService.getRunePages();
+                ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
                 return;
             }
 
             if ("/current-page".equals(subpath) && "GET".equalsIgnoreCase(method)) {
-                HttpResponse<String> response = runesService.getCurrentPage();
-                ResponseUtils.send(exchange, response.statusCode(), response.body());
+                Response<RunePage> response = runesService.getCurrentRunePage();
+                ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
                 return;
             }
 
@@ -58,8 +62,8 @@ public class RunesController implements HttpHandler {
 
             if (subpath.matches("/recommended/\\d+/[A-Z]+/\\d+")) {
                 String[] params = subpath.split("/");
-                HttpResponse<String> response = runesService.getRecommendedPages(params[2], params[3], params[4]);
-                ResponseUtils.send(exchange, response.statusCode(), response.body());
+                Response<List<RuneRecommendation>> response = runesService.getRecommendedPages(params[2], params[3], params[4]);
+                ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
                 return;
             }
 

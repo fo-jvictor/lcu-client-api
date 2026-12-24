@@ -1,33 +1,13 @@
 package com.jvictor01.lobby.team_builder.dtos;
 
-import org.json.JSONObject;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
+@Data
 public class BenchChampion {
     private int championId;
-    private boolean isPriority;
-
-    public BenchChampion(JSONObject jsonObject) {
-        this.championId = jsonObject.getInt("championId");
-        this.isPriority = jsonObject.getBoolean("isPriority");
-    }
-
-    public BenchChampion() {
-
-    }
-
-    public void setChampionId(int championId) {
-        this.championId = championId;
-    }
-
-    public void setPriority(boolean priority) {
-        isPriority = priority;
-    }
-
-    public int getChampionId() {
-        return championId;
-    }
-
-    public boolean isPriority() {
-        return isPriority;
-    }
+    @JsonProperty("isPriority")
+    private boolean priority;
 }

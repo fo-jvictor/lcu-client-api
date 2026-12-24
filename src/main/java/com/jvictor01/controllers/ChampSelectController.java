@@ -3,7 +3,9 @@ package com.jvictor01.controllers;
 import com.jvictor01.champ_select.ChampSelectService;
 import com.jvictor01.champ_select.dtos.ChampSelectAction;
 import com.jvictor01.champ_select.dtos.ChampSelectSpells;
+import com.jvictor01.http.Response;
 import com.jvictor01.http.ResponseUtils;
+import com.jvictor01.lobby.team_builder.dtos.ChampSelectSession;
 import com.jvictor01.utils.JsonBodyParser;
 import com.jvictor01.utils.Logger;
 import com.sun.net.httpserver.HttpExchange;
@@ -11,6 +13,7 @@ import com.sun.net.httpserver.HttpHandler;
 
 import java.io.IOException;
 import java.net.http.HttpResponse;
+import java.util.List;
 
 public class ChampSelectController implements HttpHandler {
     private final Logger logger;
@@ -37,20 +40,20 @@ public class ChampSelectController implements HttpHandler {
             String subpath = RequestRouteHelper.getSubpathByBaseRoute(basePath, exchange.getRequestURI().getRawPath());
 
             if ("/session".equals(subpath)) {
-                HttpResponse<String> response = champSelectService.getSession();
-                ResponseUtils.send(exchange, response.statusCode(), response.body());
+                Response<ChampSelectSession> response = champSelectService.getSession();
+                ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
                 return;
             }
 
             if ("/pickable-champions".equals(subpath)) {
-                HttpResponse<String> response = champSelectService.getPickableChampions();
-                ResponseUtils.send(exchange, response.statusCode(), response.body());
+                Response<List<Integer>> response = champSelectService.getPickableChampionIds();
+                ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
                 return;
             }
 
             if ("/bannable-champions".equals(subpath)) {
-                HttpResponse<String> response = champSelectService.getBannableChampions();
-                ResponseUtils.send(exchange, response.statusCode(), response.body());
+                Response<List<Integer>> response = champSelectService.getBannableChampionIds();
+                ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
                 return;
             }
 
