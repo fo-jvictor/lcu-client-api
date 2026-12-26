@@ -33,7 +33,7 @@ public enum QueueIdEnum {
     NEXUS_BLITZ(1300, "Blitz do Nexus"),
     BRAWL(2300, "Treta"),
 
-    //Custom games are not managable by LCU apis
+    //Custom games are not manageable by LCU apis but for RTMP
     CUSTOM_BLIND(3100, "Personalizada às Cegas"),
     CUSTOM_DRAFT(3110, "Personalizada Alternada"),
     CUSTOM_ALL_RANDOM(3120, "Personalizada Todos Aleatórios"),

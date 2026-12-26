@@ -12,6 +12,7 @@ import org.json.JSONObject;
 import java.net.http.HttpResponse;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 public class SummonerService {
     private final ObjectMapper objectMapper;
@@ -42,13 +43,18 @@ public class SummonerService {
 
 
     public Summoner getSummonerByPuuid(String puuid) {
+        return getOptionalSummonerByPuuid(puuid)
+                .orElseThrow(() -> new SummonerNotFoundException("Summoner not found by puuid: " + puuid));
+    }
+
+
+    public Optional<Summoner> getOptionalSummonerByPuuid(String puuid) {
         HttpResponse<String> response = httpWebClient.buildRequestForLcu(SummonerEndpoints.SUMMONER_BY_PUUID + puuid, HttpMethods.GET);
+        if (response.statusCode() == 404) {
+            return Optional.empty();
+        }
         try {
-            Summoner summoner = objectMapper.readValue(response.body(), Summoner.class);
-            if (summoner == null) {
-                throw new SummonerNotFoundException("Summoner not found by puuid: " + puuid);
-            }
-            return summoner;
+            return Optional.of(objectMapper.readValue(response.body(), Summoner.class));
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }

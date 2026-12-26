@@ -1,7 +1,13 @@
 package com.jvictor01.lobby.dtos;
 
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.json.JSONObject;
 
+@Getter
+@Setter
+@NoArgsConstructor
 public class LobbyRoles {
     private String firstPreference;
     private String secondPreference;
@@ -11,23 +17,4 @@ public class LobbyRoles {
         this.secondPreference = jsonObject.getString("secondPreference");
     }
 
-    public LobbyRoles() {
-
-    }
-
-    public void setFirstPreference(String firstPreference) {
-        this.firstPreference = firstPreference;
-    }
-
-    public void setSecondPreference(String secondPreference) {
-        this.secondPreference = secondPreference;
-    }
-
-    public String getFirstPreference() {
-        return firstPreference;
-    }
-
-    public String getSecondPreference() {
-        return secondPreference;
-    }
 }

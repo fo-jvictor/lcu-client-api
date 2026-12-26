@@ -1,18 +1,11 @@
 package com.jvictor01.chat;
 
-import com.jvictor01.utils.Logger;
-
-import com.jvictor01.chat.dtos.BotFriendRequest;
-import com.jvictor01.chat.dtos.Chat;
-import com.jvictor01.chat.dtos.ChatParticipant;
-import com.jvictor01.chat.dtos.DeclineBotsResult;
-import com.jvictor01.chat.dtos.UpdateChatIcon;
-import com.jvictor01.chat.dtos.UpdateRankedData;
-import com.jvictor01.chat.dtos.UpdateStatusMessage;
+import com.jvictor01.chat.dtos.*;
 import com.jvictor01.controllers.RequestRouteHelper;
 import com.jvictor01.http.Response;
 import com.jvictor01.http.ResponseUtils;
 import com.jvictor01.utils.JsonBodyParser;
+import com.jvictor01.utils.Logger;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
@@ -59,14 +52,15 @@ public class ChatController implements HttpHandler {
             }
 
             if ("/friend-requests/bots".equalsIgnoreCase(subpath)) {
-                Response<List<BotFriendRequest>> response = friendRequestService.findBotFriendRequests();
+                Response<List<FriendRequest>> response = friendRequestService.getFriendRequests();
                 ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
                 return;
             }
 
-            if ("/friend-requests/bots/decline".equalsIgnoreCase(subpath) && "POST".equalsIgnoreCase(exchange.getRequestMethod())) {
-                Response<DeclineBotsResult> response = friendRequestService.declineBotFriendRequests();
-                ResponseUtils.send(exchange, response.getStatusCode(), response.getBody());
+            if (subpath.matches("/friend-requests/[\\w-]+/decline") && "POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                String puuid = subpath.split("/")[2];
+                Response response = friendRequestService.declineFriendRequestByPuuid(puuid);
+                ResponseUtils.send(exchange, response.getStatusCode());
                 return;
             }
 

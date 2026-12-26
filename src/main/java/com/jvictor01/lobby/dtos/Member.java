@@ -30,7 +30,7 @@ public class Member {
     //can be converted to PositionsPreference object or PlayerSlots
     private String firstPositionPreference;
     private String secondPositionPreference;
-    //ThirdPosition until fifth will be empty most of the time
+    //ThirdPosition until fifth will be empty for most of the game modes, unless classic
     private String thirdPositionPreference;
     private String fourthPositionPreference;
     private String fifthPositionPreference;

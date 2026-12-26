@@ -1,13 +1,11 @@
 package com.jvictor01.lobby.dtos;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 
 import java.util.List;
 
-@Getter
-@Setter
+@Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class LowPriorityData {
     private String bustedLeaverAccessToken;
@@ -15,8 +13,4 @@ public class LowPriorityData {
     private int penaltyTime;
     private int penaltyTimeRemaining;
     private String reason;
-
-    public LowPriorityData() {
-    }
-
 }

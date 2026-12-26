@@ -1,18 +1,13 @@
 package com.jvictor01.lobby.dtos;
 
-import lombok.Getter;
+import lombok.Data;
 import org.json.JSONObject;
 
-@Getter
+@Data
 public class LobbySettings {
     private int queueId;
 
     public LobbySettings(JSONObject json) {
         this.queueId = json.getInt("queueId");
     }
-
-    public LobbySettings() {
-
-    }
-
 }
